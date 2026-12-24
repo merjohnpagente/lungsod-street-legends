@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta charset="utf-8">
+  <title>LUNGSOD — Street Legends</title>
+  <meta name="description" content="LUNGSOD: Street Legends — a bright, mobile-first 3D open-city action game. Steal a ride, take missions, tune the radio and outrun the heat.">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#0b1018">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="css/fonts.css">
+  <link rel="stylesheet" href="css/fonts-v5.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="app">
+  <canvas id="game" aria-label="Lungsod 3D game view"></canvas>
+  <div id="vignette"></div>
+
+  <!-- ===================== HUD (classic San Andreas layout) ===================== -->
+  <div id="hud" class="hidden">
+    <button id="btnPause" class="sa-pause-btn" aria-label="Pause menu"><span></span><span></span><em>PAUSE</em></button>
+    <div id="lookZone" aria-hidden="true"></div>
+    <div id="topLeft">
+      <div id="objective" class="objective">
+        <div class="obj-head">
+          <span class="obj-badge" id="objBadge">★</span>
+          <span class="obj-title" id="objTitle">NEXT JOB</span>
+          <span class="obj-dist" id="objDist">—</span>
+        </div>
+        <div class="obj-text" id="objText">Find the gold marker</div>
+        <div class="obj-foot">
+          <span class="obj-extra" id="objExtra">LUNGSOD CITY</span>
+          <span class="obj-timer hidden" id="objTimer">0:00</span>
+        </div>
+      </div>
+    </div>
+
+    <div id="topRight">
+      <div id="wantedStars" aria-label="Wanted level"></div>
+      <div id="cash">₱00000250</div>
+      <div class="hud-row">
+        <div class="weapon-box" aria-label="Weapon">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h12.6l1.6-2.3h2.3V8H22v3.4h-2.3v1.5h-3.3l-1.2 2.2h-3.6l-1 3.6H6.5l.8-3.6H3z"/></svg>
+          <span class="weapon-ammo">∞</span>
+        </div>
+        <div class="hud-mid">
+          <div class="sa-bars">
+            <div class="bar hp"><i id="hpFill"></i></div>
+            <div class="bar armor"><i id="armorFill"></i></div>
+          </div>
+          <div class="car-row hidden" id="carRow">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.2 13.4 5.8 8.8A2 2 0 0 1 7.7 7.5h8.6a2 2 0 0 1 1.9 1.3l1.6 4.6v4.1a1 1 0 0 1-1 1h-1.3v1a1.4 1.4 0 0 1-2.8 0v-1H8.3v1a1.4 1.4 0 0 1-2.8 0v-1H4.3a1 1 0 0 1-1-1v-4.1z"/></svg>
+            <div class="bar car"><i id="carFill"></i></div>
+          </div>
+          <span id="hpNum" class="sr-only">100</span>
+          <span id="armorMeta" class="sr-only">ARMOR 0</span>
+        </div>
+        <div id="minimapCol">
+          <div id="minimapWrap">
+            <canvas id="minimap" width="144" height="144"></canvas>
+            <div class="mini-north">N</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="toasts" aria-live="polite"></div>
+
+    <button id="radioChip" class="radio-chip hidden" aria-label="Open radio stations">
+      <span class="radio-eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+      <span class="radio-chip-txt"><b id="radioFreq">98.7 FM</b><small id="radioName">BARANGAY BEATS</small></span>
+      <span class="radio-chip-tune">RADIO</span>
+    </button>
+
+    <div id="speedo" class="speedo hidden">
+      <span id="carName" class="speedo-car">SEDAN</span>
+      <span id="speedVal">0</span>
+      <small id="speedUnit">KM/H</small>
+    </div>
+
+    <!-- floating joystick (left side) -->
+    <div id="joyZone"></div>
+    <div id="joyRest">
+      <div class="joy-rest-ring"><span class="joy-dot"></span></div>
+      <span>MOVE</span>
+    </div>
+    <div id="joyBase" class="hidden"><div id="joyKnob"></div></div>
+
+    <!-- action buttons -->
+    <div id="controls">
+      <button id="btnDash" class="round-btn small dash" aria-label="Dash or nitro">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.4 2.2 4.8 13.6h5.6l-1 8.2 8.8-11.7h-5.7l.9-7.9z"/></svg>
+        <span class="btn-label" id="dashLabel">DASH</span>
+      </button>
+      <button id="btnAct" class="round-btn medium act" aria-label="Ride">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.2 13.4 5.8 8.8A2 2 0 0 1 7.7 7.5h8.6a2 2 0 0 1 1.9 1.3l1.6 4.6v4.1a1 1 0 0 1-1 1h-1.3v1a1.4 1.4 0 0 1-2.8 0v-1H8.3v1a1.4 1.4 0 0 1-2.8 0v-1H4.3a1 1 0 0 1-1-1v-4.1z"/></svg>
+        <span class="btn-label" id="actLabel">RIDE</span>
+      </button>
+      <button id="btnAtk" class="round-btn big atk" aria-label="Shoot">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6.2" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="12" cy="12" r="1.9"/><path d="M12 2.2v4M12 17.8v4M2.2 12h4M17.8 12h4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+        <span class="btn-label">SHOOT</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ===================== TITLE (classic SA-style menu) ===================== -->
+  <div id="titleScreen">
+    <div class="title-top">
+      <div class="title-mark" aria-hidden="true">L</div>
+      <span class="title-kicker">LUNGSOD · STREET LEGENDS</span>
+      <span class="title-pill">3D OPEN CITY ACTION</span>
+      <span class="title-pill alt">MOBILE</span>
+    </div>
+
+    <div class="logo-wrap">
+      <div class="logo-kicker"><i></i> THE CITY IS YOURS <i></i></div>
+      <h1 class="logo">LUNGSOD</h1>
+      <div class="logo-sub"><span>STREET</span><b>LEGENDS</b></div>
+      <p class="tagline">Steal a ride. Run the city. Feed the fiesta.</p>
+    </div>
+
+    <div class="title-bottom">
+      <nav class="title-actions" aria-label="Main menu">
+        <button id="btnPlay" class="title-row primary"><i>▶</i><span id="btnPlayText">PLAY</span></button>
+        <button id="btnContinue" class="title-row secondary hidden"><i>▶</i><span>CONTINUE</span></button>
+        <button id="btnHow" class="title-row ghost"><i>▶</i><span>HOW TO PLAY</span></button>
+      </nav>
+      <div class="title-side">
+        <div class="title-facts">
+          <span><b>5</b> MISSIONS</span>
+          <span><b>3D</b> CITY</span>
+          <span><b>4</b> RADIO STATIONS</span>
+        </div>
+        <div class="title-hints">
+          <span><i class="key">W</i><i class="key">A</i><i class="key">S</i><i class="key">D</i> MOVE</span>
+          <span><i class="key">E</i> RIDE</span>
+          <span><i class="key">SPACE</i> SHOOT</span>
+          <span><i class="key">P</i> PAUSE</span>
+        </div>
+        <div class="title-foot">Original 3D HTML5 open-city game · Plays best in landscape · Tap PLAY or press Enter</div>
+      </div>
+    </div>
+
+    <div id="howPanel" class="how-panel hidden">
+      <div class="how-card">
+        <div class="how-head">
+          <div><span class="how-kicker">LUNGSOD FIELD GUIDE</span><h3>HOW TO PLAY</h3></div>
+          <button id="btnHowClose" class="mini-x" aria-label="Close">✕</button>
+        </div>
+        <div class="how-grid">
+          <div class="how-row"><span class="how-ico">🕹️</span><div><b>Move &amp; drive</b><small>Drag on the left side to move or drive. On foot, drag the right side of the screen to swing the chase camera around. Keyboard: WASD moves, arrows (or Q / C) look around, and arrows drive when you are in a ride.</small></div></div>
+          <div class="how-row"><span class="how-ico">🚙</span><div><b>Cars, motors, eroplano at barko</b><small>Stand near a ride and tap RIDE to board or carjack it. Cars roam the streets, motors sit in parking lots, the eroplano waits at the airport and the barko is moored at the east harbor.</small></div></div>
+          <div class="how-row"><span class="how-ico">🎯</span><div><b>Shoot</b><small>Hold SHOOT to auto-aim at the nearest thug or cop. Works on foot and from a car. Space fires on keyboard.</small></div></div>
+          <div class="how-row"><span class="how-ico">🚨</span><div><b>Crimes bring wanted stars</b><small>Carjacking, hurting civilians, firing in public and attacking police earn stars. Break line of sight and stay low until the stars cool off.</small></div></div>
+          <div class="how-row"><span class="how-ico">⚡</span><div><b>Dash &amp; nitro</b><small>On foot: a quick dodge dash. Behind the wheel: turbo boost with a short cooldown. Shift on keyboard.</small></div></div>
+          <div class="how-row"><span class="how-ico">📻</span><div><b>Radio &amp; pause menu</b><small>While riding, tap the radio chip to change stations. Open the pause menu for the city map, job brief, radio, settings and controls.</small></div></div>
+        </div>
+        <div class="how-rewards">
+          <span><b>★ GOLD MARKER</b> Start the next job</span>
+          <span><b>₱ GOLD STASHES</b> 10 hidden around the city</span>
+          <span><b>♥ HOSPITAL</b> Respawn point after trouble</span>
+        </div>
+        <button id="btnHowOk" class="pbtn yellow wide">GOT IT</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- landscape gate (portrait while playing) -->
+  <div id="rotateGate" aria-live="polite">
+    <div class="rotate-card">
+      <div class="rotate-phone" aria-hidden="true">
+        <svg viewBox="0 0 64 64"><rect x="19" y="6" width="26" height="52" rx="6" fill="#ffd23f" stroke="#0b1018" stroke-width="4"/><circle cx="32" cy="51" r="2.6" fill="#0b1018"/><rect x="26" y="12" width="12" height="2.6" rx="1.3" fill="#0b1018"/></svg>
+      </div>
+      <span class="rotate-kicker">3D OPEN CITY ACTION</span>
+      <b>ROTATE TO LANDSCAPE</b>
+      <span>LUNGSOD is played sideways. Turn your phone to keep cruising the 3D city.</span>
+    </div>
+  </div>
+
+  <!-- ===================== PAUSE MENU (classic San Andreas style) ===================== -->
+  <div id="pauseMenu" class="pause hidden" role="dialog" aria-modal="true" aria-label="Pause menu">
+    <div class="pause-bg" aria-hidden="true"></div>
+    <header class="pause-head">
+      <h2 class="pause-title" id="pauseTitle">PAUSE</h2>
+      <div class="pause-head-right">
+        <em id="pauseCash">₱00000250</em>
+        <button id="pauseResume" class="pbtn yellow">RESUME</button>
+      </div>
+    </header>
+    <div class="pause-main">
+      <nav class="pause-nav" id="pauseNav" aria-label="Pause sections"></nav>
+      <section class="pause-content" id="pauseContent"></section>
+    </div>
+    <footer class="pause-foot">
+      <div class="pause-hints" id="pauseHints"></div>
+    </footer>
+  </div>
+
+  <!-- ===================== MODAL ===================== -->
+  <div id="modal" class="overlay hidden">
+    <div id="modalCard" class="modal-card">
+      <div class="modal-bar"><span id="modalBadge" class="modal-badge gold">MISSION</span><span class="modal-brand">LUNGSOD</span></div>
+      <div class="modal-head">
+        <div id="modalIcon" class="modal-icon">★</div>
+        <h2 id="modalTitle">TITLE</h2>
+      </div>
+      <p id="modalDesc">DESC</p>
+      <div id="modalExtra" class="modal-extra"></div>
+      <div class="modal-actions">
+        <button id="modalSecondary" class="pbtn ghost">CLOSE</button>
+        <button id="modalPrimary" class="pbtn yellow">CONTINUE</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="js/config.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/world.js"></script>
+<script src="js/vehicles.js"></script>
+<script src="js/characters.js"></script>
+<script src="js/missions.js"></script>
+<script src="js/vendor/three.min.js"></script>
+<script src="js/render3d.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>
