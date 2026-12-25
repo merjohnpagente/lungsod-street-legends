@@ -100,7 +100,7 @@
       this.w = Math.max(1, w); this.h = Math.max(1, h);
       this.rawDpr = dpr || 1;
       this.qualityScale = this.qualityScale || 1;
-      this.dpr = Math.max(0.5, Math.min(this.rawDpr, 1.75) * this.qualityScale);
+      this.dpr = Math.max(0.5, Math.min(this.rawDpr, 1.75) * this.qualityScale * (this.autoScale || 1));
       if (!this.renderer) return;
       this.renderer.setPixelRatio(this.dpr);
       this.renderer.setSize(this.w, this.h, false);

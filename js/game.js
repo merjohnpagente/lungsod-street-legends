@@ -481,11 +481,28 @@
       return { x, y, attack: this.atkHeld || !!this.keys[' '] };
     },
 
+    // Lower the 3D resolution when a phone struggles, raise it again when it
+    // recovers. The HUD stays sharp because only the WebGL canvas is scaled.
+    autoResolution() {
+      const now = performance.now(), gap = now - (this.fpsLast || now);
+      this.fpsLast = now;
+      const R = LG.Renderer;
+      if (this.state !== 'playing' || gap > 250 || !R || !R.renderer) { this.fpsSum = this.fpsCount = 0; return; }
+      this.fpsSum = (this.fpsSum || 0) + gap;
+      this.fpsCount = (this.fpsCount || 0) + 1;
+      if (this.fpsSum < 3000) return;
+      const avg = this.fpsSum / this.fpsCount, cur = R.autoScale || 1;
+      this.fpsSum = this.fpsCount = 0;
+      const next = avg > 25 ? Math.max(0.6, cur - 0.1) : avg < 18 ? Math.min(1, cur + 0.1) : cur;
+      if (next !== cur) { R.autoScale = next; R.resize(R.w, R.h, R.rawDpr); }
+    },
+
     // ---- main loop -------------------------------------------------------
     frame(nowMs) {
       const dt = Math.min(0.04, Math.max(0.001, (nowMs - this.last) / 1000 || 0.016));
       this.last = nowMs;
       this.time += dt;
+      this.autoResolution();
       if (this.state === 'playing') this.update(dt);
       else if (this.state === 'title') this.updateAttract(dt);
       else { LG.Chars.updateParticles(dt * 0.4); }

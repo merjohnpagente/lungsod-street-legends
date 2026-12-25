@@ -1608,3 +1608,13 @@ body:not(.playing) #controls { opacity: 0; }
   .title-hints, .title-foot { display: none; }
   .logo { font-size: clamp(62px, 22vh, 104px); }
 }
+
+/* cinematic grade: warm light from above, darker corners */
+#grade { position: absolute; inset: 0; pointer-events: none; z-index: 1;
+  background:
+    radial-gradient(ellipse 120% 100% at 50% 45%, transparent 55%, rgba(10, 8, 24, .42) 100%),
+    linear-gradient(180deg, rgba(255, 170, 80, .10), transparent 40%); }
+
+/* buttons visibly react to a thumb */
+button { -webkit-tap-highlight-color: transparent; }
+button:active { filter: brightness(1.25); }
