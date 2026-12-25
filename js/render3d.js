@@ -1063,10 +1063,14 @@
       // ---- head group on the neck so it can stay level and glance around
       const head = new THREE.Group(); head.position.set(0, 15.2, 0); torso.add(head);
       this.addSphere(head, 4.6, 5.0, 4.6, 0.9, 4.6, 0, skin);
-      this.addBox(head, 0.9, 1.3, 1.1, 4.6, 5.1, -1.6, eye);
-      this.addBox(head, 0.9, 1.3, 1.1, 4.6, 5.1, 1.6, eye);
-      this.addBox(head, 1.3, 0.7, 2.1, 4.7, 2.5, 0, this.mat('#9a5a4a'));
-      // ears
+      // chibi face: oversized head, big shiny eyes, rosy cheeks, small mouth
+      head.scale.setScalar(1.5);
+      for (const side of [-1, 1]) {
+        this.addSphere(head, 0.8, 1.35, 1.05, 4.9, 4.8, side * 1.9, eye, true);
+        this.addSphere(head, 0.3, 0.42, 0.42, 5.65, 5.4, side * 1.9 - 0.3, this.mat('#ffffff'), true);
+        this.addSphere(head, 0.55, 0.65, 1.0, 4.0, 3.0, side * 3.0, this.mat('#ff8f9c'), true);
+      }
+      this.addBox(head, 0.7, 0.5, 1.4, 5.0, 2.4, 0, this.mat('#b8505a'));
       this.addSphere(head, 0.9, 1.3, 0.9, 0, 4.5, -4.5, skin, true);
       this.addSphere(head, 0.9, 1.3, 0.9, 0, 4.5, 4.5, skin, true);
       const headwear = o.cap || o.hat;
